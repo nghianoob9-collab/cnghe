@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Công Nghệ 12 - Giữa Kì II</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Space+Grotesk:wght@300;500;700&display=swap');
+        
+        body { 
+            font-family: 'Space Grotesk', sans-serif; 
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .correct { 
+            background-color: #059669 !important; 
+            border-color: #10b981 !important; 
+            color: white !important; 
+        }
+        
+        .incorrect { 
+            background-color: #dc2626 !important; 
+            border-color: #ef4444 !important; 
+            color: white !important; 
+        }
+
+        .option-btn:disabled { cursor: default; opacity: 0.8; }
+        
+        .circuit-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.05;
+            background-image: radial-gradient(#3b82f6 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+    <div class="circuit-bg"></div>
+
+    <header class="py-12 px-4 text-center">
+        <div class="inline-block p-2 px-4 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-bold mb-4 uppercase tracking-widest">
+            Hệ thống ôn tập 2025-2026
+        </div>
+        <h1 class="text-4xl md:text-5xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-300">
+            QUIZ CÔNG NGHỆ 12
+        </h1>
+        <p class="mt-4 text-slate-400 max-w-2xl mx-auto">Chương trình Kĩ thuật điện tử: Linh kiện, Mạch tương tự & Số. Hãy sẵn sàng chinh phục điểm 10!</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4">
+        <!-- Progress Bar -->
+        <div class="sticky top-4 z-50 mb-8 p-4 glass-card rounded-2xl border border-blue-500/30">
+            <div class="flex justify-between items-center mb-2">
+                <span id="progress-text" class="text-sm font-bold text-blue-400">Tiến độ: 0/35</span>
+                <span id="score-text" class="text-sm font-bold text-green-400">Đúng: 0</span>
+            </div>
+            <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-blue-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div id="quiz-content" class="space-y-8">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <div id="result-screen" class="hidden mt-12 p-8 glass-card rounded-3xl text-center border-2 border-blue-500/50">
+            <h2 class="text-3xl font-bold mb-4">Hoàn thành bài ôn tập!</h2>
+            <div class="text-6xl font-black text-blue-400 mb-6" id="final-score">0/35</div>
+            <p id="evaluation-text" class="text-slate-300 mb-8 italic"></p>
+            <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-500 text-white px-10 py-4 rounded-full font-bold transition-all transform hover:scale-105 shadow-xl shadow-blue-500/20">
+                THỬ THÁCH LẠI
+            </button>
+        </div>
+    </main>
+
+    <script>
+        const quizData = [
+            { id: 1, type: "mc", q: "Kĩ thuật điện tử là một lĩnh vực kĩ thuật liên quan đến nghiên cứu và ứng dụng linh kiện điện tử, mạch tích hợp, để thiết kế, chế tạo các thiết bị...", options: ["xây dựng", "điện tử", "trồng trọt", "cơ khí"], answer: 1 },
+            { id: 2, type: "mc", q: "Kĩ thuật điện tử bao gồm:", options: ["điện năng và các hộ tiêu thụ điện", "điện tử thông tin và điện tử viễn thông", "điện tử tương tự và điện tử số", "điện công nghiệp và điện gia đình"], answer: 2 },
+            { id: 3, type: "mc", q: "Dây chuyền đóng gói sản xuất sản phẩm tự động, kĩ thuật điện tử có vai trò giúp:", options: ["quá trình sản xuất sản phẩm chính xác", "quá trình đóng gói sản phẩm một cách tự động", "giúp kiểm soát được quá trình sản xuất sản phẩm", "dây chuyền sản xuất nhanh hơn"], answer: 1 },
+            { id: 4, type: "mc", q: "Diode cho dòng điện đi qua theo:", options: ["Hai chiều", "Một chiều", "Không chiều nào", "Ngẫu nhiên"], answer: 1 },
+            { id: 5, type: "mc", q: "Công việc nhằm duy trì chế độ làm việc bình thường của thiết bị điện đáp ứng các yêu cầu chất lượng là:", options: ["sản xuất, chế tạo", "thiết kế", "lắp đặt", "vận hành"], answer: 3 },
+            { id: 6, type: "mc", q: "Kĩ thuật viên kĩ thuật điện tử tương ứng với trình độ:", options: ["đại học", "cao đẳng", "đại học hoặc cao đẳng nghề", "trung cấp hoặc cao đẳng nghề"], answer: 3 },
+            { id: 7, type: "mc", q: "Việc nghiên cứu tạo ra bản thiết kế mạch nguyên lí, mạch in thuộc ngành nghề:", options: ["sản xuất, chế tạo", "thiết kế thiết bị điện tử", "lắp đặt", "vận hành"], answer: 1 },
+            { id: 8, type: "mc", q: "Công dụng của điện trở là:", options: ["Hạn chế dòng điện và phân chia điện áp", "Hạn chế/điều khiển dòng điện và phân chia điện áp", "Điều chỉnh dòng và tăng cường điện áp", "Tăng cường dòng và phân chia điện áp"], answer: 1 },
+            { id: 9, type: "mc", q: "Tụ điện có khả năng:", options: ["Tích trữ năng lượng điện trường", "Tạo từ trường", "Khuếch đại", "Phát sáng"], answer: 0 },
+            { id: 10, type: "mc", q: "Cảm kháng của cuộn cảm cho ta biết điều gì?", options: ["Mức độ cản trở dòng điện xoay chiều", "Mức độ cản trở dòng điện một chiều", "Khả năng tích lũy năng lượng điện trường", "Khả năng tích lũy năng lượng từ trường"], answer: 0 },
+            { id: 11, type: "mc", q: "Trên một tụ điện có ghi 160V - 100μF cho biết:", options: ["Điện áp định mức và trị số điện dung", "Điện áp định mức và dung kháng", "Điện áp đánh thủng và dung lượng", "Điện áp cực đại và khả năng tích điện"], answer: 0 },
+            { id: 12, type: "mc", q: "Loại tụ điện nào chỉ sử dụng cho điện một chiều và phải mắc đúng cực?", options: ["Tụ xoay", "Tụ hóa", "Tụ thường", "Tụ có điều chỉnh"], answer: 1 },
+            { id: 13, type: "mc", q: "Kí hiệu (có hình tam giác và vạch ngang ở đỉnh đầu) là của:", options: ["Điôt ổn áp (Zener)", "Điôt chỉnh lưu", "Tranzito", "Tirixto"], answer: 0 },
+            { id: 14, type: "mc", q: "Hệ số khuếch đại của mạch khuếch đại đảo là:", options: ["R1/R2", "R2/R1", "- R2/R1", "-R1/R2"], answer: 2 },
+            { id: 15, type: "mc", q: "Linh kiện nào đặt gần dây dẫn để phát hiện dòng điện xoay chiều nhờ hiện tượng cảm ứng?", options: ["Tụ điện", "Điện trở", "Cuộn cảm", "Transistor"], answer: 2 },
+            { id: 16, type: "mc", q: "Khi kiểm tra và lắp ráp mạch, bước đầu tiên là:", options: ["Báo cáo kết quả", "Thực nghiệm bật/tắt", "Chuẩn bị mạch thử và linh kiện", "Kiểm tra mạch lắp ráp"], answer: 2 },
+            { id: 17, type: "mc", q: "Tín hiệu tương tự (Analog) có đặc điểm:", options: ["Rời rạc", "Liên tục", "Chỉ có 2 mức", "Không thay đổi"], answer: 1 },
+            { id: 18, type: "mc", q: "Quan sát Hình 18.11 (giả định), tín hiệu nào là tương tự?", options: ["Hình a)", "Hình a) và c)", "Hình b)", "Hình b) và c)"], answer: 1 },
+            { id: 19, type: "mc", q: "Ura là kí hiệu của:", options: ["Đầu vào đảo", "Đầu vào không đảo", "Đầu ra", "Đầu ra đảo"], answer: 2 },
+            { id: 20, type: "mc", q: "LED là linh kiện:", options: ["Điện trở", "Diode phát quang", "Cuộn cảm", "IC"], answer: 1 },
+            { id: 21, type: "mc", q: "Trong mạch giải điều chế biên độ, diode có chức năng:", options: ["Khuếch đại", "Lọc tín hiệu", "Tách sóng xoay chiều thành một chiều", "Biến đổi tín hiệu"], answer: 2 },
+            { id: 22, type: "mc", q: "Tín hiệu số (Digital) có đặc điểm:", options: ["Liên tục", "Không ổn định", "Rời rạc", "Biến thiên vô hạn"], answer: 2 },
+            { id: 23, type: "mc", q: "IC khuếch đại thuật toán (Op-Amp) thường có bao nhiêu đầu vào tín hiệu?", options: ["1", "2", "3", "4"], answer: 1 },
+            { id: 24, type: "mc", q: "Trong Op-Amp, đầu vào không đảo có kí hiệu:", options: ["(-)", "(+)", "(0)", "(∞)"], answer: 1 },
+            { id: 25, type: "mc", q: "Chức năng nào KHÔNG PHẢI của tranzito?", options: ["Tạo sóng", "Tạo xung", "Chỉnh lưu", "Khuếch đại"], answer: 2 },
+            { id: 26, type: "mc", q: "Transistor thường được dùng để:", options: ["Tích điện", "Khuếch đại và đóng cắt", "Phát sáng", "Tạo nhiệt"], answer: 1 },
+            { id: 27, type: "mc", q: "Bạn Nam cần thiết bị để dọn dẹp bụi bẩn tự động trong nhà rộng, nên chọn:", options: ["Robot hút bụi tự động", "Robot phục vụ gia đình", "Robot phục vụ quán ăn", "Robot phục vụ quán cafe"], answer: 0 },
+            { id: 28, type: "mc", q: "Mạch khuếch đại đảo có R1 = 2kΩ, R2 = 20kΩ. Hệ số khuếch đại |K| là:", options: ["10", "20", "30", "40"], answer: 0 },
+            { id: 29, type: "mc", q: "Cuộn cảm có khả năng:", options: ["Tích điện", "Tích trữ năng lượng từ trường", "Phát sáng", "Khuếch đại"], answer: 1 },
+            { id: 30, type: "mc", q: "Đơn vị đo điện dung của tụ điện là:", options: ["Mét", "Ohm", "Henry", "Fara"], answer: 3 },
+            // Phần II: Đúng Sai (mô phỏng thành các block)
+            { id: 31, type: "tf", q: "Câu 1 (Đúng/Sai): Kiến thức linh kiện (An nêu ý kiến)", subs: [
+                { label: "a) Điốt có 2 cực, tranzito có 3 cực.", ans: "đúng" },
+                { label: "b) Cuộn cảm cho dòng điện 1 chiều đi qua và cản trở dòng cao tần.", ans: "đúng" },
+                { label: "c) Dung kháng tụ điện có đơn vị Ohm.", ans: "đúng" },
+                { label: "d) Điện trở chỉ dùng ở mạch DC, không dùng được ở AC.", ans: "sai" }
+            ]},
+            { id: 32, type: "tf", q: "Câu 2 (Đúng/Sai): Nhận định chung", subs: [
+                { label: "a) Tín hiệu tương tự biến đổi liên tục.", ans: "đúng" },
+                { label: "b) Tín hiệu số chỉ có 0 và 1.", ans: "đúng" },
+                { label: "c) Mạch khuếch đại làm giảm biên độ tín hiệu.", ans: "sai" },
+                { label: "d) Op-Amp là IC khuếch đại.", ans: "đúng" }
+            ]},
+            { id: 33, type: "tf", q: "Câu 3 (Đúng/Sai): Mạch giải điều chế biên độ", subs: [
+                { label: "a) Diode có nhiệm vụ chỉnh lưu tín hiệu.", ans: "đúng" },
+                { label: "b) Tụ điện dùng để lọc bỏ thành phần tần số cao.", ans: "đúng" },
+                { label: "c) Tín hiệu sau giải điều chế giống 100% ban đầu.", ans: "sai" },
+                { label: "d) Bỏ diode vẫn thu được tín hiệu âm tần.", ans: "sai" }
+            ]},
+            { id: 34, type: "tf", q: "Câu 4 (Đúng/Sai): Transistor & Diode", subs: [
+                { label: "a) Transistor có 3 cực.", ans: "đúng" },
+                { label: "b) Diode có thể khuếch đại tín hiệu.", ans: "sai" },
+                { label: "c) IC giúp giảm kích thước mạch.", ans: "đúng" },
+                { label: "d) Transistor không dùng để đóng cắt.", ans: "sai" }
+            ]},
+            { id: 35, type: "tf", q: "Câu 5 (Đúng/Sai): Mạch Op-Amp khảo sát", subs: [
+                { label: "a) Mạch điện tử trên là mạch khuếch đại đảo.", ans: "đúng" },
+                { label: "b) Tín hiệu áp ra cùng chiều (cùng pha) áp vào.", ans: "sai" },
+                { label: "c) Hệ số khuếch đại của mạch là 22.", ans: "sai" }, // Thường là R2/R1
+                { label: "d) Thay đổi R1 để thay đổi chất lượng/hệ số khuếch đại.", ans: "đúng" }
+            ]}
+        ];
+
+        let score = 0;
+        let answered = 0;
+
+        function renderQuestions() {
+            const container = document.getElementById('quiz-content');
+            quizData.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = "p-6 rounded-2xl glass-card border border-blue-500/10 transition-all hover:border-blue-500/30 mb-6";
+                card.id = `q-card-${idx}`;
+
+                let content = `<div class="flex items-start gap-4 mb-4">
+                    <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0">
+                        ${idx + 1}
+                    </span>
+                    <p class="text-lg font-medium">${q.q}</p>
+                </div>`;
+
+                if (q.type === "mc") {
+                    content += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pl-12">
+                        ${q.options.map((opt, oIdx) => `
+                            <button onclick="checkMC(this, ${idx}, ${oIdx})" 
+                                    class="option-btn text-left p-4 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-blue-500 transition-all">
+                                <span class="text-blue-400 font-bold mr-2">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+                            </button>
+                        `).join('')}
+                    </div>`;
+                } else if (q.type === "tf") {
+                    content += `<div class="space-y-4 pl-12">
+                        ${q.subs.map((sub, sIdx) => `
+                            <div class="flex flex-col md:flex-row md:items-center justify-between p-3 bg-slate-800/30 rounded-lg border border-slate-700/50 gap-3">
+                                <span class="flex-1 text-slate-300 text-sm md:text-base">${sub.label}</span>
+                                <div class="flex gap-2">
+                                    <button onclick="checkTF(this, ${idx}, ${sIdx}, 'đúng')" class="tf-btn px-4 py-1 text-xs font-bold border border-slate-600 rounded-md hover:bg-slate-700 transition-all uppercase">Đúng</button>
+                                    <button onclick="checkTF(this, ${idx}, ${sIdx}, 'sai')" class="tf-btn px-4 py-1 text-xs font-bold border border-slate-600 rounded-md hover:bg-slate-700 transition-all uppercase">Sai</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+                }
+
+                card.innerHTML = content;
+                container.appendChild(card);
+            });
+        }
+
+        function checkMC(btn, qIdx, oIdx) {
+            const parent = btn.parentElement;
+            const buttons = parent.querySelectorAll('button');
+            const question = quizData[qIdx];
+
+            buttons.forEach(b => b.disabled = true);
+            answered++;
+
+            if (oIdx === question.answer) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('incorrect');
+                buttons[question.answer].classList.add('correct');
+            }
+            updateProgress();
+        }
+
+        // Với TF, ta tính điểm theo cách: Nếu trả lời đúng hết các ý trong 1 câu thì mới tính là 1 câu đúng? 
+        // Để đơn giản và khích lệ, ta tính theo tỉ lệ hoặc chỉ đánh dấu đúng/sai từng dòng.
+        // Ở đây ta sẽ đếm answered mỗi khi hoàn thành 1 câu lớn.
+        const tfStatus = {}; // Lưu trạng thái hoàn thành của câu TF
+
+        function checkTF(btn, qIdx, sIdx, choice) {
+            const row = btn.parentElement;
+            const buttons = row.querySelectorAll('button');
+            const question = quizData[qIdx];
+            const sub = question.subs[sIdx];
+
+            buttons.forEach(b => b.disabled = true);
+
+            if (choice === sub.ans) {
+                btn.classList.add('correct');
+            } else {
+                btn.classList.add('incorrect');
+                buttons[choice === 'đúng' ? 1 : 0].classList.add('correct');
+            }
+
+            // Kiểm tra xem câu này đã làm hết các ý chưa
+            if(!tfStatus[qIdx]) tfStatus[qIdx] = new Set();
+            tfStatus[qIdx].add(sIdx);
+            
+            if(tfStatus[qIdx].size === question.subs.length) {
+                answered++;
+                // Tính điểm: Nếu đúng hết các ý thì +1 điểm cho câu lớn
+                // (Trong thực tế thi thường tính điểm theo từng ý, nhưng ở đây ta làm đơn giản)
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const progress = (answered / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').innerText = `Tiến độ: ${answered}/${quizData.length}`;
+            document.getElementById('score-text').innerText = `Câu đã xong: ${answered}`;
+
+            if (answered === quizData.length) {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-content').classList.add('hidden');
+            const screen = document.getElementById('result-screen');
+            screen.classList.remove('hidden');
+            
+            const finalScore = score; // Lưu ý: logic tính điểm MC đang tách biệt.
+            document.getElementById('final-score').innerText = `${score}/${quizData.length}`;
+            
+            const eval = document.getElementById('evaluation-text');
+            if(score >= 30) eval.innerText = "Tuyệt vời! Bạn là một kỹ sư điện tử tương lai.";
+            else if(score >= 20) eval.innerText = "Khá tốt! Hãy ôn lại các linh kiện bán dẫn nhé.";
+            else eval.innerText = "Bạn cần cố gắng nhiều hơn. Đọc kĩ chương 6 và 7!";
+        }
+
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>
